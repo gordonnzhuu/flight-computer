@@ -2,27 +2,28 @@
 
 /* Three hardware registers, by address (from the reference manual, RM0390). */
 #define RCC_AHB1ENR (*(volatile uint32_t *)0x40023830)
-#define GPIOA_MODER (*(volatile uint32_t *)0x40020000)
-#define GPIOA_BSRR  (*(volatile uint32_t *)0x40020018)
-
-static void delay(void)
-{
-    for (volatile uint32_t i = 0; i < 800000; i++) {
-    }
-}
+#define GPIOA_MODER (*(volatile uint32_t *)0x40020000) // GPIOA mode register starting address (page 58)
+#define GPIOA_BSRR  (*(volatile uint32_t *)0x40020018) // GPIOA_MODER + BSRR offset (page 187, 7.4.7)
+#define GPIOC_MODER (*(volatile uint32_t *)0x40020800) // GPIOC mode register starting address (page 58)
+#define GPIOC_IDR   (*(volatile uint32_t *)0x40020810) // GPIOC_MODER + IDR offset (page 187, 7.4.5)
 
 int main(void)
 {
     RCC_AHB1ENR |= (1u << 0);    /* turn on GPIO port A */
+    RCC_AHB1ENR |= (1u << 2);    /* turn on GPIO port C */
     (void)RCC_AHB1ENR;           /* short wait for it to start */
 
-    GPIOA_MODER &= ~(3u << 10);  /* clear the 2 mode bits for pin 5 */
-    GPIOA_MODER |= (1u << 10);   /* 01 = output */
+    GPIOA_MODER &= ~(3u << 10);  // clear old mode, makes PA5 an input by setting its two mode bits to 00
+    GPIOA_MODER |= (1u << 10);   // makes PA5 (LED) an output
+
+    GPIOC_MODER &= ~(3u << 26);  // makes PC13 an input by setting its two mode bits to 00
+    
 
     while (1) {
-        GPIOA_BSRR = (1u << 5);  /* LED on */
-        delay();
-        GPIOA_BSRR = (1u << 21); /* LED off (5 + 16) */
-        delay();
+        if ((GPIOC_IDR & (1u << 13)) == 0) {
+            GPIOA_BSRR = (1u << 5); // LED on, BS5, Bit Set Pin 5 (page 187)
+        } else {
+            GPIOA_BSRR = (1u << 21); // LED off, BR5, Bit Reset Pin 5 (page 187)
+        }
     }
 }
