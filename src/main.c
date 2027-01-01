@@ -94,6 +94,24 @@ static void uart_send_string(const char *s) {
     }
 }
 
+static void uart_send_number(uint32_t n) {
+    char digits[10];    // uint32_t has at most 10 digits
+    uint32_t count = 0; // # of digits stored
+    
+    // extract digits
+    do {
+        digits[count] = n % 10 + '0'; // convert digit into its ASCII character
+        count++;
+        n = n / 10;
+    } while (n != 0);
+
+    // send digits
+    while (count > 0) {
+        count--;
+        uart_send_char(digits[count]);
+    }
+}
+
 int main(void) {
     RCC_AHB1ENR |= (1u << 0);    /* turn on GPIO port A */
     RCC_AHB1ENR |= (1u << 2);    /* turn on GPIO port C */
@@ -109,6 +127,7 @@ int main(void) {
 
     uint32_t was_pressed = 0;
     uint32_t led_on = 0;
+    uint32_t pressed_count = 0;
 
     while (1) {
         uint32_t pressed = ((GPIOC_IDR & (1u << 13)) == 0); // 1 if button is pressed, o/w 0
@@ -116,9 +135,14 @@ int main(void) {
         if (was_pressed == 0 && pressed == 1) {
             led_on = !led_on; // flip state
 
+            pressed_count++;
+            uart_send_number(pressed_count);
+            uart_send_string("\r\n");
+
             if (led_on) {
                 GPIOA_BSRR = (1u << 5); // LED on, BS5, Bit Set Pin 5 (page 187)
                 uart_send_string("LED on\r\n");
+
             } else {
                 GPIOA_BSRR = (1u << 21); // LED off, BR5, Bit Reset Pin 5 (page 187)
                 uart_send_string("LED off\r\n");
