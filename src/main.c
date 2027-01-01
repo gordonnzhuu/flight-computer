@@ -88,9 +88,9 @@ static void uart_send_char(char c) {
 }
 
 static void uart_send_string(const char *s) {
-    while (*s != 0) {
-        uart_send_char(*s);
-        s++;
+    while (*s != 0) { // loop until it reaches the null character, '\0' = 0
+        uart_send_char(*s); 
+        s++; // next character
     }
 }
 
