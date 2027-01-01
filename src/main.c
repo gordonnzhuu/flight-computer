@@ -87,6 +87,13 @@ static void uart_send_char(char c) {
     USART2_DR = c;
 }
 
+static void uart_send_string(const char *s) {
+    while (*s != 0) {
+        uart_send_char(*s);
+        s++;
+    }
+}
+
 int main(void) {
     RCC_AHB1ENR |= (1u << 0);    /* turn on GPIO port A */
     RCC_AHB1ENR |= (1u << 2);    /* turn on GPIO port C */
@@ -99,7 +106,6 @@ int main(void) {
     
     systick_init();
     uart_init();
-    uart_send_char('L');
 
     uint32_t was_pressed = 0;
     uint32_t led_on = 0;
@@ -112,8 +118,10 @@ int main(void) {
 
             if (led_on) {
                 GPIOA_BSRR = (1u << 5); // LED on, BS5, Bit Set Pin 5 (page 187)
+                uart_send_string("LED on\r\n");
             } else {
                 GPIOA_BSRR = (1u << 21); // LED off, BR5, Bit Reset Pin 5 (page 187)
+                uart_send_string("LED off\r\n");
             }
         }
         was_pressed = pressed; // saves what the button is doing now
