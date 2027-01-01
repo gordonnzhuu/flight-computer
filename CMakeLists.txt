@@ -6,6 +6,7 @@ add_executable(flight-computer
     src/main.c
     src/startup.c
     src/drivers/uart.c
+    src/drivers/systick.c
 )
 
 target_include_directories(flight-computer PRIVATE src/drivers)
