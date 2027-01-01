@@ -18,12 +18,21 @@ int main(void)
 
     GPIOC_MODER &= ~(3u << 26);  // makes PC13 an input by setting its two mode bits to 00
     
+    uint32_t was_pressed = 0;
+    uint32_t led_on = 0;
 
     while (1) {
-        if ((GPIOC_IDR & (1u << 13)) == 0) {
-            GPIOA_BSRR = (1u << 5); // LED on, BS5, Bit Set Pin 5 (page 187)
-        } else {
-            GPIOA_BSRR = (1u << 21); // LED off, BR5, Bit Reset Pin 5 (page 187)
+        uint32_t pressed = ((GPIOC_IDR & (1u << 13)) == 0); // 1 if button is pressed, o/w 0
+
+        if (was_pressed == 0 && pressed == 1) {
+            led_on = !led_on; // flip state
+
+            if (led_on) {
+                GPIOA_BSRR = (1u << 5); // LED on, BS5, Bit Set Pin 5 (page 187)
+            } else {
+                GPIOA_BSRR = (1u << 21); // LED off, BR5, Bit Reset Pin 5 (page 187)
+            }
         }
+        was_pressed = pressed; // saves what the button is doing now
     }
 }
