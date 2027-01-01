@@ -1,6 +1,7 @@
 
 #include "uart.h"
 #include "registers.h"
+
 /* Steps to setup hardware
  * 1. Clock     How do I turn it on?
  * 2. Pins      Which pins, and how do I connect them?
