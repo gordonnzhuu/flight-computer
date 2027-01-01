@@ -5,7 +5,10 @@ project(flight-computer C)
 add_executable(flight-computer
     src/main.c
     src/startup.c
+    src/drivers/uart.c
 )
+
+target_include_directories(flight-computer PRIVATE src/drivers)
 
 set_target_properties(flight-computer PROPERTIES
     SUFFIX .elf
