@@ -19,11 +19,21 @@ int main(void) {
     uart_init();
     i2c_init();
 
+    // bmp581 i2c chip id test
     delay_ms(10);
     uart_send_string("Asking sensor...\r\n");
     uint8_t id = i2c_read_reg(BMP581_ADDR, 0x01); // every BMP581 has 0x50 stored in register 0x01, and it never changes
     uart_send_string("Sensor ID: ");
     uart_send_number(id); // prints 80, which is 0x50
+    uart_send_string("\r\n");
+
+    // bmp581 i2c write reg test
+    i2c_write_reg(BMP581_ADDR, 0x36, 0x00); // pressure off
+    uart_send_string("Before: ");
+    uart_send_number(i2c_read_reg(BMP581_ADDR, 0x36));
+    i2c_write_reg(BMP581_ADDR, 0x36, 0x40);          // turn on pressure readings
+    uart_send_string("\r\nAfter: ");
+    uart_send_number(i2c_read_reg(BMP581_ADDR, 0x36));
     uart_send_string("\r\n");
 
     uint32_t was_pressed = 0;

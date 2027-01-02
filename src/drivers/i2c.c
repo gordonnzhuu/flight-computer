@@ -86,3 +86,22 @@ uint8_t i2c_read_reg(uint8_t addr, uint8_t reg) {
     // 7. Give the byte back
     return I2C1->DR;
 }
+
+void i2c_write_reg(uint8_t addr, uint8_t reg, uint8_t value) {
+    // 1. START
+    I2C1->CR1 |= I2C_CR1_START;              // send START
+    while ((I2C1->SR1 & I2C_SR1_SB) == 0);   // wait until SB = 1, START bit sent
+    // 2. Address + write 
+    I2C1->DR = addr << 1;                    // address shifted left, last bit 0 = write
+    while ((I2C1->SR1 & I2C_SR1_ADDR) == 0); // wait until ADDR = 1, sensor answered
+    (void)I2C1->SR2;                         // reading SR2 clears ADDR
+    // 3. Register number
+    I2C1->DR = reg;                          // send the register number
+    while ((I2C1->SR1 & I2C_SR1_BTF) == 0);  // wait until BTF = 1, byte was sent
+    // 4. Value
+    I2C1->DR = value;                        // send value
+    while ((I2C1->SR1 & I2C_SR1_BTF) == 0);   // wait until BTF = 1, byte was sent
+    // 5.
+    I2C1->CR1 |= I2C_CR1_STOP;               // send STOP after this byte
+    while (I2C1->CR1 & I2C_CR1_STOP);        // wait until STOP has been sent (page 764)
+}
