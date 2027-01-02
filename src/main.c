@@ -31,7 +31,7 @@ int main(void) {
     i2c_write_reg(BMP581_ADDR, 0x36, 0x00); // pressure off
     uart_send_string("Before: ");
     uart_send_number(i2c_read_reg(BMP581_ADDR, 0x36));
-    i2c_write_reg(BMP581_ADDR, 0x36, 0x40);          // turn on pressure readings
+    i2c_write_reg(BMP581_ADDR, 0x36, 0x40); // turn on pressure readings
     uart_send_string("\r\nAfter: ");
     uart_send_number(i2c_read_reg(BMP581_ADDR, 0x36));
     uart_send_string("\r\n");
