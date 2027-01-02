@@ -1,8 +1,9 @@
 #include <stdint.h>
 
-#include "drivers/registers.h"
-#include "drivers/uart.h"
-#include "drivers/systick.h"
+#include "board.h"
+#include "i2c.h"
+#include "uart.h"
+#include "systick.h"
 
 int main(void) {
     RCC->AHB1ENR |= RCC_AHB1ENR_GPIOAEN; // turn on GPIO port A 
@@ -16,6 +17,14 @@ int main(void) {
     
     systick_init();
     uart_init();
+    i2c_init();
+
+    delay_ms(10);
+    uart_send_string("Asking sensor...\r\n");
+    uint8_t id = i2c_read_reg(BMP581_ADDR, 0x01); // every BMP581 has 0x50 stored in register 0x01, and it never changes
+    uart_send_string("Sensor ID: ");
+    uart_send_number(id); // prints 80, which is 0x50
+    uart_send_string("\r\n");
 
     uint32_t was_pressed = 0;
     uint32_t led_on = 0;

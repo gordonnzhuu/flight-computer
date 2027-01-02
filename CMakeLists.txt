@@ -5,11 +5,12 @@ project(flight-computer C)
 add_executable(flight-computer
     src/main.c
     src/startup.c
+    src/drivers/i2c.c
     src/drivers/uart.c
     src/drivers/systick.c
 )
 
-target_include_directories(flight-computer PRIVATE src/drivers)
+target_include_directories(flight-computer PRIVATE src/board src/drivers)
 target_include_directories(flight-computer SYSTEM PRIVATE cmsis/core cmsis/device)
 target_compile_definitions(flight-computer PRIVATE STM32F446xx)
 

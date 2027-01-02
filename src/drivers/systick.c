@@ -1,5 +1,5 @@
 #include "systick.h"
-#include "registers.h"
+#include "board.h"
 
 /*
  * ARM naming (core_cm4.h, PM0214): CPU parts such as SysTick

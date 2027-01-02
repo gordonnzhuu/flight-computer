@@ -1,5 +1,5 @@
 #include "uart.h"
-#include "registers.h"
+#include "board.h"
 
 #define UART_BAUD 115200u
 
@@ -32,19 +32,19 @@
 
 void uart_init(void) {
     // 1.
-    RCC->AHB1ENR |= RCC_AHB1ENR_GPIOAEN;  // enable GPIOAEN clock enable
-    RCC->APB1ENR |= RCC_APB1ENR_USART2EN; // enable USART2EN clock enable on bit 17
+    RCC->AHB1ENR |= RCC_AHB1ENR_GPIOAEN;  // enable GPIOAEN clock 
+    RCC->APB1ENR |= RCC_APB1ENR_USART2EN; // enable USART2EN clock 
     (void)RCC->APB1ENR; // short wait for it to start
     // 2. 
-    GPIOA->MODER &= ~GPIO_MODER_MODER2; // clear PA2's mode bits before setting the new mode
-    GPIOA->MODER |= GPIO_MODER_MODER2_1;  // makes PA2 an alternative function
+    GPIOA->MODER &= ~GPIO_MODER_MODER2;   // clear PA2's mode bits before setting the new mode
+    GPIOA->MODER |= GPIO_MODER_MODER2_1;  // makes PA2 an alternate function
 
-    GPIOA->AFR[0] &= ~GPIO_AFRL_AFSEL2;   // clear PA2's function
+    GPIOA->AFR[0] &= ~GPIO_AFRL_AFSEL2;                // clear PA2's alternate function low register
     GPIOA->AFR[0] |= (7u << GPIO_AFRL_AFSEL2_Pos);     // AF7 = USART2_TX (PA2, datasheet page 58, RM0390 page 189)
     // 3. 
     USART2->BRR = (SYSCLK_HZ + UART_BAUD / 2u) / UART_BAUD; // 16Mhz / 115200 baud = 138.9, rounded to 139 (adding half the baud makes C round to nearest)
     // 4. 
-    USART2->CR1 = USART_CR1_UE | USART_CR1_TE; // set USART enable (bit 13) and TE transmitter enable (bit 3)
+    USART2->CR1 = USART_CR1_UE | USART_CR1_TE; // set USART enable (bit 13) and TE transmitter enable (bit 3) 
 }
 
 void uart_send_char(char c) {
