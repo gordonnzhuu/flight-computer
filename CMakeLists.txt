@@ -10,6 +10,8 @@ add_executable(flight-computer
 )
 
 target_include_directories(flight-computer PRIVATE src/drivers)
+target_include_directories(flight-computer SYSTEM PRIVATE cmsis/core cmsis/device)
+target_compile_definitions(flight-computer PRIVATE STM32F446xx)
 
 set_target_properties(flight-computer PROPERTIES
     SUFFIX .elf
